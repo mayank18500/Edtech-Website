@@ -1,0 +1,15 @@
+export const categories = [
+ { id:'tma', label:'TMA guides', descriptor:'Understand the structure and plan your answers.', color:'violet', icon:'book' },
+ { id:'practical', label:'Practical files', descriptor:'Organise your lab work and activity records.', color:'mint', icon:'flask' },
+ { id:'notes', label:'Study notes', descriptor:'Chapter-by-chapter learning, made simpler.', color:'peach', icon:'layers' },
+ { id:'revision', label:'Exam prep', descriptor:'Practice concepts and revise with confidence.', color:'sky', icon:'target' }
+];
+export const sampleProducts = [
+ { id:1, slug:'science-technology-tma-guide', title:'Science & Technology', subtitle:'TMA study guide', classLevel:10, subject:'Science & Technology', subjectCode:'212', category:'tma', pricePaise:14900, color:'violet', description:'A structured sample guide to help you understand assignment question formats and organise your own work.', features:['Question-format walkthroughs','Independent practice prompts','Clean printable layout'] },
+ { id:2, slug:'english-core-notes', title:'English Core', subtitle:'Complete study notes', classLevel:12, subject:'English', subjectCode:'302', category:'notes', pricePaise:19900, color:'mint', description:'A sample layout for chapter-wise explanations, vocabulary and revision notes.', features:['Chapter summaries','Vocabulary and grammar','Revision checklist'] },
+ { id:3, slug:'physics-lab-record', title:'Physics', subtitle:'Lab record manual', classLevel:12, subject:'Physics', subjectCode:'312', category:'practical', pricePaise:17900, color:'peach', description:'A preview of an organised lab manual format, with room for your own experiment observations and diagrams.', features:['Experiment templates','Observation tables','Diagram guidance'] },
+ { id:4, slug:'mathematics-revision-kit', title:'Mathematics', subtitle:'Exam revision workbook', classLevel:10, subject:'Mathematics', subjectCode:'211', category:'revision', pricePaise:16900, color:'sky', description:'An example revision workbook with concise formula references and independent practice sets.', features:['Formula reference','Worked concept examples','Practice exercises'] },
+ { id:5, slug:'home-science-practical', title:'Home Science', subtitle:'Practical resource file', classLevel:10, subject:'Home Science', subjectCode:'216', category:'practical', pricePaise:12900, color:'rose', description:'A sample activity-record template for organised independent practical work.', features:['Activity-wise layout','Reading guidance','Printable specimen'] },
+ { id:6, slug:'business-studies-guide', title:'Business Studies', subtitle:'TMA & quick notes', classLevel:12, subject:'Business Studies', subjectCode:'319', category:'tma', pricePaise:15900, color:'indigo', description:'A sample concept and assignment-planning guide with concise key ideas.', features:['Concept explanations','Assignment planning','Independent revision'] },
+].map(p=>({...p,session:'Sample edition',isSample:true,active:true}));
+export const price = paise => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:paise%100===0?0:2,maximumFractionDigits:2}).format(paise/100);

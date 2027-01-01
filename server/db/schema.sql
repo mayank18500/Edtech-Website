@@ -51,3 +51,22 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS razorpay_payment_id text UNIQUE;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS file_key text;
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_mode text CHECK (payment_mode IN ('test','live'));
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS verified boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS account_links (
+ user_id bigint REFERENCES users(id) ON DELETE CASCADE,
+ purpose text NOT NULL CHECK (purpose IN ('verify','reset')),
+ digest text UNIQUE NOT NULL,
+ expires_at timestamptz NOT NULL,
+ PRIMARY KEY(user_id,purpose)
+);
+CREATE TABLE IF NOT EXISTS admission_requests (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ level int NOT NULL CHECK (level IN (10,12)),
+ topic text NOT NULL CHECK (topic IN ('Subject choices','Application steps','Document checklist')),
+ status text NOT NULL DEFAULT 'New' CHECK (status IN ('New','Contacted','Closed')),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS admission_open ON admission_requests(user_id,level,topic) WHERE status <> 'Closed';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS reviewed boolean NOT NULL DEFAULT false;

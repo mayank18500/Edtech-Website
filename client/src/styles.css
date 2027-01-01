@@ -41,3 +41,16 @@
  .strip-copy{font-size:.71rem}
  .strip-demo{font-size:.59rem}
 }
+
+.service-wrap{max-width:740px}
+.service,.queue-row{display:grid;gap:16px;overflow-wrap:anywhere;min-width:0}
+.service h1{font-size:clamp(30px,5vw,48px);line-height:1.12}
+.service label{display:grid;gap:8px;font-weight:700}
+.service input,.service select{border:1px solid #ccc5df;padding:14px;border-radius:12px;font:inherit;width:100%;min-width:0;background:white;color:inherit}
+.service .button,.service .text-button{justify-self:start}
+.service p{line-height:1.55}
+.queue-row{padding:18px 0;border-top:1px solid #e2daef;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.queue-row .hero-actions{margin:0}
+.panel summary{cursor:pointer;font-size:20px;font-weight:700;padding:8px 0}
+.account-page,.auth-form,.order{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #7845e7;outline-offset:3px}

@@ -1,6 +1,7 @@
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import { makeApp } from '../app.js';
+Object.assign(process.env,{DATABASE_URL:'',NODE_ENV:'test',APP_ORIGIN:'http://localhost:5173'});
+const {makeApp}=await import('../app.js');
 import { hashPassword, verifyPassword } from '../auth.js';
 let server,base,customerCookie,adminCookie,orderId;
 before(async()=>{server=(await makeApp()).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));base='http://127.0.0.1:'+server.address().port;});
@@ -17,3 +18,19 @@ test('demo checkout derives totals from product records and deduplicates items',
 test('orders appear only for their owner',async()=>{const history=await req('/orders',{cookie:customerCookie});assert.equal(history.data.orders[0].id,orderId);const other=await req('/auth/register',{method:'POST',body:{name:'Other Student',email:'other@example.test',password:'Another!123'}});assert.deepEqual((await req('/orders',{cookie:other.cookie})).data.orders,[]);});
 test('demo admin can create, edit and archive mock products',async()=>{const a=await req('/auth/login',{method:'POST',body:{email:'admin@nios.test',password:'DemoStore!12345'}});assert.equal(a.status,200);assert.equal(a.data.user.role,'admin');adminCookie=a.cookie;let p={slug:'example-study-guide',title:'Example Study Guide',subtitle:'Preview',classLevel:10,subject:'Science',subjectCode:'212',category:'notes',pricePaise:9900,color:'mint',description:'Example guide.',features:['Test'],session:'Sample edition',active:true,isSample:true};const created=await req('/admin/products',{method:'POST',cookie:adminCookie,body:p});assert.equal(created.status,201);const id=created.data.product.id;assert.equal((await req('/admin/products',{method:'POST',cookie:adminCookie,body:p})).status,409);assert.equal((await req('/admin/products/'+id,{method:'PUT',cookie:adminCookie,body:{...p,pricePaise:10900}})).status,200);assert.equal((await req('/products/'+p.slug)).data.product.pricePaise,10900);assert.equal((await req('/admin/products/'+id,{method:'DELETE',cookie:adminCookie})).status,200);assert.equal((await req('/products/'+p.slug)).status,404);});
 test('logout invalidates session server-side',async()=>{assert.equal((await req('/auth/logout',{method:'POST',cookie:customerCookie})).status,200);assert.equal((await req('/auth/me',{cookie:customerCookie})).data.user,null);});
+test('bad JSON, missing ownership and malformed admin inputs fail safely',async()=>{
+ const response=await fetch(base+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:'{"password":broken'})
+ assert.equal(response.status,400)
+ assert.deepEqual(await response.json(),{error:'Invalid JSON.'})
+ assert.equal((await req('/downloads/1',{cookie:adminCookie})).status,403)
+ assert.equal((await req('/admin/admissions/1',{method:'PATCH',cookie:adminCookie,body:{status:'invalid'}})).status,400)
+ assert.equal((await req('/admin/products',{method:'POST',cookie:adminCookie,body:{pricePaise:null}})).status,400)
+})
+test('production refuses missing origin and database',async()=>{
+ process.env.NODE_ENV='production'
+ try{
+ await assert.rejects(makeApp(),/APP_ORIGIN/)
+ process.env.APP_ORIGIN='https://example.test'
+ await assert.rejects(makeApp(),/DATABASE_URL/)
+ }finally{process.env.NODE_ENV='test'}
+})
